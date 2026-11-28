@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Мира">
+    <link rel="apple-touch-icon" href="/MiraAN/icon-192.png">
+    <link rel="manifest" href="/MiraAN/manifest.json">
+    <title>Мира | Крылова 4, 4 этаж, офис 408</title>
+    <style>
+        :root {
+            --bg-dark: #0a0f1e;
+            --bg-card: rgba(20, 30, 50, 0.7);
+            --accent-gold: #ffd966;
+            --accent-orange: #ff8c42;
+            --accent-red: #ff4757;
+            --accent-green: #2ed573;
+            --text-main: #f0f0f0;
+            --text-muted: #a0aec0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: linear-gradient(135deg, #050811 0%, #0a1a2a 50%, #0f172a 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh; padding: 16px; padding-bottom: 100px; color: var(--text-main);
+        }
+        .main-wrapper { max-width: 1200px; margin: 0 auto; }
+        .box {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 217, 102, 0.1);
+            border-radius: 24px; padding: 24px; margin-bottom: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .logo { width: 160px; border-radius: 50%; cursor: pointer; display: block; margin: 0 auto 16px; border: 3px solid rgba(255,217,102,0.3); }
+        .hero-title img { width: 90%; max-width: 600px; cursor: pointer; display: block; margin: 0 auto; border-radius: 16px; }
+        .gradient-text {
+            background: linear-gradient(135deg, #fff8e7, #ffd966, #ffb347);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-align: center; font-size: clamp(18px, 4vw, 24px); font-weight: 600; margin: 16px 0; line-height: 1.4;
+        }
+        .video-section { max-width: 600px; margin: 24px auto; }
+        .video-title { text-align: center; color: var(--accent-gold); margin-bottom: 12px; font-weight: 600; }
+        .video { width: 100%; border-radius: 16px; border: 2px solid rgba(255,217,102,0.2); }
+        .ssylki { display: flex; gap: 12px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .weekdays-title { text-align: center; color: var(--accent-gold); font-size: 18px; font-weight: 700; margin: 32px 0 16px; text-transform: uppercase; letter-spacing: 1px; }
+        .weekdays-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .day-card {
+            background: linear-gradient(145deg, rgba(30, 42, 58, 0.8), rgba(15, 26, 36, 0.9));
+            border: 1px solid rgba(255, 217, 102, 0.2); border-radius: 16px;
+            padding: 16px 20px; text-align: center; cursor: pointer; transition: all 0.3s; min-width: 80px;
+        }
+        .day-card:hover { transform: translateY(-4px); border-color: var(--accent-gold); box-shadow: 0 8px 20px rgba(255, 217, 102, 0.15); }
+        .day-name { font-size: 22px; font-weight: 800; color: var(--accent-gold); }
+        .day-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; }
+        .hidden-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hidden-content.show { max-height: 20000px; opacity: 1; padding-top: 16px; }
+        .служащий-карточка {
+            background: rgba(15, 25, 45, 0.6); border-radius: 20px; margin-bottom: 16px;
+            border: 1px solid rgba(255, 217, 102, 0.1); overflow: hidden; transition: border-color 0.3s;
+        }
+        .служащий-карточка:hover { border-color: rgba(255, 217, 102, 0.3); }
+        .имя-служащего {
+            background: linear-gradient(90deg, rgba(255, 179, 71, 0.15), transparent);
+            padding: 16px 20px; font-weight: 700; font-size: 18px; color: var(--accent-gold);
+            border-bottom: 1px solid rgba(255, 179, 71, 0.3); display: flex; justify-content: space-between; align-items: center;
+        }
+        .edit-name-btn {
+            background: rgba(212, 175, 55, 0.2); border: 1px solid var(--accent-gold); color: var(--accent-gold);
+            padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .edit-name-btn:hover { background: var(--accent-gold); color: #000; }
+        .дни-сетка { display: grid; gap: 10px; padding: 16px; }
+        .дни-сетка.single { grid-template-columns: 1fr !important; max-width: 340px; }
+        @media (min-width: 801px) { .дни-сетка { grid-template-columns: repeat(7, 1fr); } }
+        @media (max-width: 800px) and (min-width: 551px) { .дни-сетка { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 550px) { .дни-сетка { grid-template-columns: repeat(2, 1fr); } }
+        .день-ячейка { background: rgba(30, 40, 55, 0.5); border-radius: 14px; padding: 12px 8px; text-align: center; border: 1px solid transparent; transition: all 0.2s; }
+        .день-ячейка:hover { border-color: rgba(255,217,102,0.3); }
+        .название-дня { font-size: 13px; font-weight: 800; color: var(--accent-gold); display: block; margin-bottom: 4px; }
+        .подзаголовок { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 8px; text-transform: uppercase; }
+        .значение-служения {
+            font-size: 13px; padding: 8px 4px; border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3); cursor: pointer; color: var(--text-main); transition: all 0.2s; word-break: break-word;
+        }
+        .значение-служения.свободно { background: linear-gradient(135deg, #1e7a4a, #0f5e38); color: white; font-weight: 700; }
+        .значение-служения.вакансия {
+            background: linear-gradient(135deg, #b8860b, #d4af37); color: #000; font-weight: 800;
+            animation: pulse-save 1.5s infinite;
+        }
+        .кнопка-подробнее {
+            background: rgba(255, 217, 102, 0.1); border: 1px solid rgba(255, 217, 102, 0.3);
+            padding: 10px 20px; margin: 0 16px 16px auto; border-radius: 30px;
+            color: var(--accent-gold); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: block; width: fit-content;
+        }
+        .кнопка-подробнее:hover { background: var(--accent-gold); color: #0a0f1e; transform: scale(1.03); }
+        .action-btn {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            padding: 20px 40px; font-size: 18px; font-weight: 800; letter-spacing: 1px;
+            color: #ffffff; border: none; border-radius: 16px; cursor: pointer;
+            text-align: center; text-decoration: none; transition: all 0.2s ease;
+            transform: perspective(800px) rotateX(0deg) translateY(0); transform-style: preserve-3d;
+            width: 100%; max-width: 500px; margin: 16px auto; line-height: 1.3;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.3), 0 15px 20px rgba(0,0,0,0.4);
+        }
+        .action-btn:active { transform: perspective(800px) rotateX(0deg) translateY(8px); box-shadow: 0 4px 0 rgba(0,0,0,0.3), 0 8px 10px rgba(0,0,0,0.4); }
+        .btn-services { background: linear-gradient(180deg, #ff6a00, #ee0979); box-shadow: 0 10px 0 #b3005e, 0 15px 20px rgba(0,0,0,0.4); }
+        .btn-expiring { background: linear-gradient(180deg, #ff4757, #c44569); box-shadow: 0 10px 0 #8c2a3d, 0 15px 20px rgba(0,0,0,0.4); animation: pulse-red 2s infinite; }
+        .btn-report { background: linear-gradient(180deg, #6c5ce7, #a29bfe); box-shadow: 0 10px 0 #4a3db8, 0 15px 20px rgba(0,0,0,0.4); }
+        .btn-daily { background: linear-gradient(180deg, #2ed573, #1e90ff); box-shadow: 0 10px 0 #1a6b40, 0 15px 20px rgba(0,0,0,0.4); }
+        @keyframes pulse-red { 0%, 100% { transform: perspective(800px) rotateX(0deg) scale(1); } 50% { transform: perspective(800px) rotateX(2deg) scale(1.02); } }
+        .button-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 10px 0; }
+        .btn-link {
+            padding: 14px 10px; font-size: 13px; font-weight: 600; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            color: white; border: 1px solid rgba(102, 126, 234, 0.3); cursor: pointer;
+            transition: all 0.3s ease; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 60px;
+        }
+        .btn-link:hover { background: linear-gradient(135deg, #667eea, #764ba2); transform: translateY(-3px); box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3); }
+        .central-wrapper { display: flex; flex-direction: column; align-items: center; max-width: 500px; margin: 40px auto 0; }
+        .lock-button {
+            background: radial-gradient(circle at 30% 25%, #f6e7c5, #deb887);
+            border: none; width: 100px; height: 100px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.3s; box-shadow: 0 10px 25px rgba(222, 184, 135, 0.3);
+        }
+        .lock-button:hover { transform: scale(1.1) rotate(5deg); }
+        .lock-svg { width: 50px; height: 50px; }
+        .info-panel {
+            background: rgba(255, 248, 225, 0.95); border-radius: 24px; padding: 24px;
+            width: 100%; text-align: center; display: none; color: #333; margin-top: 20px;
+            border: 2px solid var(--accent-gold);
+        }
+        .info-panel.visible { display: block; animation: fadeIn 0.4s; }
+        .info-title { font-size: 22px; color: #7a5c2e; margin-bottom: 20px; font-weight: 800; }
+        .edit-btn {
+            background: #d4af37; border: none; padding: 14px 20px; border-radius: 12px;
+            font-weight: 700; cursor: pointer; margin: 6px; transition: all 0.3s; color: #fff; width: 100%; max-width: 300px;
+        }
+        .edit-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .edit-btn.danger { background: #ff4757; }
+        .edit-btn.success { background: #2ed573; }
+        .edit-btn.pulsing { background: #ff8c42 !important; animation: pulse-save 1.5s infinite; }
+        @keyframes pulse-save { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 140, 66, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(255, 140, 66, 0); } }
+        .edit-status { margin-top: 16px; padding: 12px; background: #1e2a3a; border-radius: 12px; color: var(--accent-gold); font-size: 14px; font-weight: 600; }
+        .modal-overlay, .modal-day, .modal-gallery {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+            z-index: 30000; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.active, .modal-day.active, .modal-gallery.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-card {
+            background: #fef7e0; border-radius: 24px; padding: 32px;
+            width: 100%; max-width: 360px; text-align: center; border: 2px solid var(--accent-gold);
+        }
+        .modal-card h3 { color: #7a5c2e; margin-bottom: 20px; }
+        .password-input {
+            width: 100%; padding: 16px; border: 2px solid #e4c37b; border-radius: 16px;
+            text-align: center; font-size: 18px; margin: 16px 0; outline: none; background: #fff;
+        }
+        .modal-buttons { display: flex; gap: 12px; justify-content: center; }
+        .modal-btn { padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer; font-weight: 700; flex: 1; }
+        .modal-btn.primary { background: #d4af37; color: white; }
+        .modal-btn.secondary { background: #e2e8f0; color: #333; }
+        .modal-day-content {
+            background: linear-gradient(135deg, #1e2a3a, #0f1a24); border-radius: 24px;
+            padding: 28px; max-width: 500px; width: 100%; max-height: 85vh;
+            overflow-y: auto; border: 2px solid var(--accent-gold); position: relative;
+        }
+        .modal-day-content h3 { color: var(--accent-gold); font-size: 24px; margin-bottom: 20px; text-align: center; }
+        .modal-day-content p { color: var(--text-main); line-height: 1.7; white-space: pre-wrap; font-size: 15px; }
+        .modal-close-btn {
+            position: absolute; top: 16px; right: 20px; font-size: 36px;
+            color: var(--accent-gold); background: none; border: none; cursor: pointer; z-index: 30001;
+        }
+        .modal-gallery-image { max-width: 95vw; max-height: 90vh; border-radius: 16px; border: 3px solid var(--accent-gold); }
+        .expiring-list { list-style: none; padding: 0; }
+        .expiring-item {
+            background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        .expiring-item.urgent { background: rgba(255, 71, 87, 0.2); border-color: var(--accent-red); }
+        .expiring-item.vacant { background: rgba(255, 217, 102, 0.15); border-color: var(--accent-gold); }
+        .expiring-item.vacant .expiring-date { background: var(--accent-gold); color: #000; }
+        .expiring-info { text-align: left; }
+        .expiring-service { font-weight: 800; color: var(--accent-red); font-size: 16px; display: block; }
+        .expiring-day { color: var(--text-muted); font-size: 13px; margin-top: 4px; display: block; }
+        .expiring-date { background: var(--accent-red); color: white; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; text-align: center; }
+        .expiring-empty { text-align: center; color: var(--accent-green); padding: 40px 20px; font-size: 18px; font-weight: 600; }
+        #expiringModal .modal-day-content { max-height: none; overflow: visible; padding: 18px 18px 16px; max-width: 340px; }
+        #expiringModal .expiring-list { display: flex; flex-direction: column; gap: 8px; }
+        #expiringModal .expiring-item { padding: 10px 12px; margin-bottom: 0; border-radius: 12px; }
+        #expiringModal .expiring-service { font-size: 14px; }
+        #expiringModal .expiring-day { font-size: 12px; margin-top: 2px; }
+        #expiringModal .expiring-date { padding: 6px 10px; font-size: 13px; }
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 8, 17, 0.9); display: none; justify-content: center;
+            align-items: center; z-index: 50000; flex-direction: column; gap: 20px;
+        }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,217,102,0.3); border-top-color: var(--accent-gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .edit-mode-active .day-card { border: 2px solid var(--accent-gold) !important; box-shadow: 0 0 15px rgba(255, 217, 102, 0.3); }
+        .edit-mode-active .значение-служения { background: rgba(255, 217, 102, 0.15) !important; border: 1px dashed var(--accent-gold); }
+        .developer-card {
+            width: 160px; background: linear-gradient(145deg, #212e42, #0f1825);
+            border-radius: 20px; border: 1px solid rgba(255, 217, 102, 0.3); padding: 16px;
+            text-align: center; margin: 30px auto; cursor: pointer; transition: transform 0.3s;
+        }
+        .developer-card:hover { transform: translateY(-5px); border-color: var(--accent-gold); }
+        .dev-avatar { width: 60px; border-radius: 50%; margin-bottom: 8px; }
+        .dev-text { color: var(--accent-gold); font-size: 13px; font-weight: 600; }
+        .daily-reader { color: var(--text-main); background: rgba(0, 0, 0, 0.3); border-radius: 20px; padding: 24px; border-left: 4px solid var(--accent-gold); margin-top: 16px; line-height: 1.75; }
+        .daily-date { color: var(--accent-gold); font-weight: 700; margin-bottom: 12px; font-size: 16px; }
+        .daily-text { white-space: pre-wrap; font-size: 15px; word-break: break-word; }
+        .daily-refresh-btn {
+            background: rgba(255,217,102,0.15); border: 1px solid var(--accent-gold); color: var(--accent-gold);
+            padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+            margin-top: 14px; transition: all 0.2s;
+        }
+        .daily-refresh-btn:hover { background: var(--accent-gold); color: #0a0f1e; }
+
+        /* Новогодняя гирлянда */
+        .ny-lights {
+            position: fixed; top: 0; left: 0; width: 100%;
+            padding-top: env(safe-area-inset-top, 0px);
+            height: 34px;
+            z-index: 10000;
+            display: flex; justify-content: space-around; align-items: flex-start;
+            pointer-events: none;
+        }
+        .ny-lights::before {
+            content: ''; position: absolute;
+            top: calc(env(safe-area-inset-top, 0px) + 3px);
+            left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #1c2a1c, #2f4a2f 20%, #1c2a1c 40%, #2f4a2f 60%, #1c2a1c 80%, #2f4a2f);
+            border-radius: 3px;
+        }
+        .ny-bulb {
+            position: relative; z-index: 1;
+            margin-top: 5px;
+            width: 15px; height: 25px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: glow 1.5s infinite alternate;
+            flex-shrink: 0;
+        }
+        .ny-bulb:nth-child(4n+1) { background: #ff3333; box-shadow: 0 0 12px 2px #ff3333; animation-delay: 0s; }
+        .ny-bulb:nth-child(4n+2) { background: #33ff33; box-shadow: 0 0 12px 2px #33ff33; animation-delay: 0.3s; }
+        .ny-bulb:nth-child(4n+3) { background: #3333ff; box-shadow: 0 0 12px 2px #3333ff; animation-delay: 0.6s; }
+        .ny-bulb:nth-child(4n+4) { background: #ffff33; box-shadow: 0 0 12px 2px #ffff33; animation-delay: 0.9s; }
+        @keyframes glow { 0% { opacity: 0.4; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
+        @media (max-width: 500px) { .ny-bulb { width: 12px; height: 20px; } }
+        .snowflake {
+            position: fixed; top: -10px; color: #fff; font-size: 1em;
+            text-shadow: 0 0 5px #fff; animation: fall linear infinite;
+            z-index: 9998; pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) translateX(20px) rotate(360deg); opacity: 0.3; }
+        }
+        .ny-tree-container {
+            position: fixed; bottom: 0; right: 0;
+            width: clamp(110px, 22vw, 260px);
+            z-index: 9997; pointer-events: none;
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.55));
+            animation: tree-sway 6s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .ny-tree-container img { width: 100%; display: block; }
+        @keyframes tree-sway { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+        @media (max-width: 600px) { .ny-tree-container { width: 110px; } }
+        .ssylki a, .action-btn, .btn-link, .кнопка-подробнее, .edit-btn, .modal-btn, .daily-refresh-btn, .lock-button {
+            position: relative;
+            border: 2px dashed #ffd966 !important;
+            box-shadow: 0 0 10px rgba(255, 217, 102, 0.6), inset 0 0 10px rgba(255, 217, 102, 0.3) !important;
+            animation: tinsel-glow 2s infinite alternate;
+            overflow: visible !important;
+        }
+        .ssylki a::before, .action-btn::before, .btn-link::before, .кнопка-подробнее::before, .edit-btn::before, .modal-btn::before, .daily-refresh-btn::before, .lock-button::before {
+            content: '🎄';
+            position: absolute; top: -12px; right: -12px; font-size: 22px;
+            filter: drop-shadow(0 0 5px gold); animation: swing 2s infinite ease-in-out; z-index: 10;
+        }
+        .ssylki a::after, .action-btn::after, .btn-link::after, .кнопка-подробнее::after, .edit-btn::after, .modal-btn::after, .daily-refresh-btn::after, .lock-button::after {
+            content: '🎁';
+            position: absolute; bottom: -12px; left: -12px; font-size: 22px;
+            filter: drop-shadow(0 0 5px gold); animation: swing 2.5s infinite ease-in-out reverse; z-index: 10;
+        }
+        @keyframes tinsel-glow {
+            0% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.6), inset 0 0 10px rgba(255, 0, 0, 0.3); }
+            33% { box-shadow: 0 0 10px rgba(0, 255, 0, 0.6), inset 0 0 10px rgba(0, 255, 0, 0.3); }
+            66% { box-shadow: 0 0 10px rgba(0, 0, 255, 0.6), inset 0 0 10px rgba(0, 0, 255, 0.3); }
+            100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255, 215, 0, 0.3); }
+        }
+        @keyframes swing { 0%, 100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="ny-lights" id="nyLights"></div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div style="color: var(--accent-gold); font-weight: 600;">Синхронизация с облаком...</div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="box">
+            <img class="logo gallery-img" src="Логотип.jpg" alt="Логотип">
+            <div class="hero-title"><img src="image (60).png" alt="Баннер" class="gallery-img"></div>
+            <div class="gradient-text">Первое собрание и открытие было на улице 9 Мая 28'б' <br> 2012 года.</div>
+            <div class="ssylki">
+                <a href="https://web.max.ru/-69244818096333" target="_blank">💬 Чат рабочий</a>
+            </div>
+            <div class="video-section">
+                <div class="video-title">🎬 Видео: как добраться до мира</div>
+                <video class="video" src="video.mp4" autoplay loop playsinline muted></video>
+            </div>
+            <div style="text-align:center; margin: 20px 0;">
+                <img src="правила.jpeg" style="width:90%; max-width: 500px; cursor:pointer; border-radius: 16px; border: 2px solid rgba(255,217,102,0.2);" class="gallery-img">
+            </div>
+            <div class="weekdays-title">📅 Мероприятия по дням</div>
+            <div class="weekdays-grid" id="weekdaysGrid">
+                <div class="day-card" data-day="ПН"><div class="day-name">ПН</div><div class="day-sub">Понедельник</div></div>
+                <div class="day-card" data-day="ВТ"><div class="day-name">ВТ</div><div class="day-sub">Вторник</div></div>
+                <div class="day-card" data-day="СР"><div class="day-name">СР</div><div class="day-sub">Среда</div></div>
+                <div class="day-card" data-day="ЧТ"><div class="day-name">ЧТ</div><div class="day-sub">Четверг</div></div>
+                <div class="day-card" data-day="ПТ"><div class="day-name">ПТ</div><div class="day-sub">Пятница</div></div>
+                <div class="day-card" data-day="СБ"><div class="day-name">СБ</div><div class="day-sub">Суббота</div></div>
+                <div class="day-card" data-day="ВС"><div class="day-name">ВС</div><div class="day-sub">Воскресенье</div></div>
+            </div>
+            <button class="action-btn btn-expiring" id="expiringBtn">⚠️ Вакантные и заканчивающиеся служения</button>
+            <button class="action-btn btn-services" id="toggleServicesBtn">📋 Открыть список служений</button>
+            <div class="hidden-content" id="servicesContent">
+                <div id="scheduleContainer"></div>
+            </div>
+            <a href="https://prudexxx.github.io/otchet/" class="action-btn btn-report" style="text-decoration: none;">📊 Отчет рабочего собрания</a>
+            <div class="weekdays-title">🔗 Полезные ссылки</div>
+            <div class="button-grid">
+                <a href="https://max.ru/join/UD6WkjtxzcOdBjEy86b3DEv-a2ua4C0FGQT-Z_vdAFM" target="_blank" class="btn-link">ПСО</a>
+                <a href="https://max.ru/join/1ICquJWKG5fGB6wstQVH_elJrPgqT5ImNTslP__enog" target="_blank" class="btn-link">ПБУ</a>
+                <a href="https://max.ru/join/9V_jFK8QebI-DctvvBZXao7O0RuO-qI4nPh6jzsiQ_Q" target="_blank" class="btn-link">РС</a>
+                <a href="https://max.ru/join/MtlW9MXpwSBTZU17w2qgOI1zwy2bNoJZLsfEcCeZLF4" target="_blank" class="btn-link">Литком</a>
+                <a href="https://max.ru/join/a3IQk9rZJ7pvoU7mhqyG9Bwsw41k4WQlu459jXl7KAU" target="_blank" class="btn-link">Рабочий чат АН</a>
+                <a href="https://max.ru/join/0Xi4JlXw8BzSDKRvwavJaAx8r3U-ZL_rrkGqU4PFtFo" target="_blank" class="btn-link">ФПГ АН Пермь</a>
+                <a href="https://max.ru/join/AV3yEZJe-GGhCpR1OBGpU7rWzOhei9_B7Davu233i8M" target="_blank" class="btn-link">МДА</a>
+                <a href="https://max.ru/join/ezeHotgNsynrkwf67UKO21OM-De7vK_3obKVV38mlYo" target="_blank" class="btn-link">Рассылка АН</a>
+                <a href="https://na-russia.org/online" target="_blank" class="btn-link">Собрания Онлайн</a>
+                <a href="https://max.ru/join/kG0z1ftLoctm21ZywI72XPXJnLtHyWeBhV68Qmu8_Qk" target="_blank" class="btn-link">Спикерские в Максе</a>
+            </div>
+            <button class="action-btn btn-daily" id="toggleDailyBtn" style="margin-top: 24px;">📖 Ежедневник</button>
+            <div class="hidden-content" id="dailyContent">
+                <div id="dailyGreetingContainer" class="daily-reader">
+                    <div style="text-align:center; padding:20px; color: var(--text-muted);">Загрузка ежедневника...</div>
+                </div>
+                <a style="background: linear-gradient(135deg, #1e7a4a, #0f5e38); color: #ffffff; padding: 14px 24px; border-radius: 30px; display: block; margin: 20px auto; text-align: center; text-decoration: none; font-weight: 600; max-width: 300px;" target="_blank" href="https://na-russia.org/eg">Перейти на сайт Ежедневника</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="developer-card" onclick="window.open('https://max.ru/u/f9LHodD0cOLGAoQLDj9bbo1V2b7ZQiHidn8Aoth1LugsIB7poD49jis2uwY', '_blank')">
+        <img src="разработчик.jpg" alt="Разработчик" class="dev-avatar">
+        <div class="dev-text">Связь с админом сайта</div>
+    </div>
+
+    <div class="central-wrapper">
+        <button class="lock-button" id="lockBtn">
+            <svg class="lock-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M17 9V7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7V9H6C4.89543 9 4 9.89543 4 11V19C4 20.1046 4.89543 21 6 21H18C19.1046 21 20 20.1046 20 19V11C20 9.89543 19.1046 9 18 9H17ZM9 7C9 5.34315 10.3431 4 12 4C13.6569 4 15 5.34315 15 7V9H9V7Z" fill="#5C3E1F" />
+                <path d="M12 14C10.8954 14 10 14.8954 10 16C10 17.1046 10.8954 18 12 18C13.1046 18 14 17.1046 14 16C14 14.8954 13.1046 14 12 14Z" fill="#E8C87A" />
+            </svg>
+        </button>
+        <div id="adminPanel" class="info-panel">
+            <div class="info-title">🗝️ Панель управления</div>
+            <button id="enableEditBtn" class="edit-btn success">✏️ Включить режим редактирования</button>
+            <button id="disableEditBtn" class="edit-btn danger" style="display:none">🔒 Выключить режим</button>
+            <button id="saveDataBtn" class="edit-btn">💾 Сохранить изменения в облако</button>
+            <!-- ❌ Кнопка «Сбросить все данные» УДАЛЕНА -->
+            <div id="editModeStatus" class="edit-status">⚙️ Режим редактирования: ВЫКЛ</div>
+            <div id="syncStatus" style="font-size:13px; margin-top:12px; color:#2ed573; font-weight: 600;"></div>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3>🔒 Введите пароль</h3>
+            <input type="password" id="passwordInput" class="password-input" placeholder="Пароль">
+            <div class="modal-buttons">
+                <button id="submitPassword" class="modal-btn primary">Открыть</button>
+                <button id="closePasswordModal" class="modal-btn secondary">Отмена</button>
+            </div>
+            <div id="passwordError" style="color:#ff4757; margin-top:12px; font-size: 14px;"></div>
+        </div>
+    </div>
+
+    <div id="dayModal" class="modal-day">
+        <div class="modal-day-content">
+            <button class="modal-close-btn" id="closeDayModal">&times;</button>
+            <h3 id="modalTitle"></h3>
+            <div id="modalDescription"></div>
+        </div>
+    </div>
+
+    <div id="expiringModal" class="modal-day">
+        <div class="modal-day-content">
+            <button class="modal-close-btn" id="closeExpiringModal">&times;</button>
+            <div id="expiringListContainer"></div>
+        </div>
+    </div>
+
+    <div id="galleryModal" class="modal-gallery">
+        <button class="modal-close-btn" id="closeGalleryBtn">&times;</button>
+        <img id="galleryImage" class="modal-gallery-image">
+    </div>
+
+    <div id="rulesModal" class="modal-gallery">
+        <button class="modal-close-btn" id="closeRulesBtn">&times;</button>
+        <img src="правила.png" alt="Правила телемоста" class="modal-gallery-image">
+    </div>
+
+    <div class="ny-tree-container">
+        <img src="majestic-christmas-tree-decorated-with-ornaments-surrounded-by-presents_632498-26237 (1)-fotor-bg-remover-2026112811455.png" alt="Новогодняя ёлка">
+    </div>
+
+    <script src="egednevnik.js"></script>
+
+    <script>
+        // ===================== КОНФИГУРАЦИЯ =====================
+        // ⚠️ ВАЖНО: эти две константы были потеряны, без них ничего не работало!
+      
+
+        let isEditMode = false;
+        let hasUnsavedChanges = false;
+        let servicesData = {};
+        let eventsData = {};
+        let serviceNamesData = {};
+        let dailyData = null;
+        let cloudLoaded = false;
+
+        const defaultServiceNames = {
+            "Ведущий": "Ведущий", "Чайханщик": "Чайханщик", "Уборщик": "Уборщик",
+            "Закупщик": "Закупщик", "Спикерхантер": "Спикерхантер", "ПБУ": "ПБУ",
+            "ПГО": "ПГО", "ПРЕДСЕДАТЕЛь": "ПРЕДСЕДАТЕЛь", "КАЗНАЧЕй": "КАЗНАЧЕй",
+            "замПГО": "замПГО", "РС": "РС", "ПСО": "ПСО", "Литком": "Литком", "Водовоз": "Водовоз", "Админ сайта": "Админ сайта"
+        };
+
+        const serviceDetails = {
+            "Ведущий": "1. Приходить на собрание не позднее, чем за 10 минут до начала собрания.\n2. Открывать помещение группы.\n3. Соблюдать основы ведения собрания.\n4. В тематические дни акцентировать внимание присутствующих на главной теме.\n5. В случае присутствия на группе новичка, акцентировать внимание присутствующих на том, что главная тема - Новичку.\n6. Уделять внимание новичкам после собрания и выдавать им бесплатную литературу.\n7. Вести учёт собранных в банку денег.\n8. Посещать все рабочие собрания группы МИРА.\n9. Представлять группе отчёт о проделанной работе.\n10. Следить за соблюдением правил ведения собрания.\n11. Пользоваться кубиком или прерывать высказывания.\n12. Заполнять «тетрадь для ведущего».\n13. Сообщать председателю группы о форс-мажорных обстоятельствах.\n14. Следить за порядком, чистотой после собрания.\n15. Мыть полы после собрания в отсутствие уборщика.\n16. Закрывать за собой помещение.\n17. Сообщать о своём уходе с должности не позднее, чем за одно рабочее собрание.\n18. Ведущий должен быть знаком со своими обязанностями до вступления в должность.\n\nВедущий на любой день недели избирается на 4 месяца.",
+            "Чайханщик": "1. Поддерживать на группе наличие чая, сахара, печенья, питьевой воды.\n2. Во время собрания выставлять на стол кружки, ложки, блюдца, доставать чай, сахар, печенье, наливать чай всем желающим. Новичкам и гостям в первую очередь.\n3. Следить за чистотой кружек, блюдец и заварочного чайника.\n4. Посещать все рабочие собрания группы МИРА.\n5. Представлять группе отчёт о проделанной работе.\n6. Сообщать о своём уходе с должности.\n\nЧайханщик избирается сроком на 3 месяца.",
+            "Уборщик": "1. Поддерживать на группе чистоту.\n2. Следить за чистотой полов, тряпок, ведер.\n3. Выносить мусор после группы.\n4. Посещать все рабочие собрания группы МИРА.\n5. Представлять группе отчёт о проделанной работе.\n6. Сообщать о своём уходе с должности.\n\nУборщик избирается сроком на 3 месяца.",
+            "Закупщик": "1. Закупать на группу все нужды группы.\n2. Регулярная отчетность перед группой о закупках.\n3. Поддерживать на группе наличие всех нужд.\n4. Взаимодействовать с чайханщиками.\n5. Посещать все рабочие собрания.\n6. Сообщать о своём уходе.\n\nЗакупщик избирается сроком на 6 месяцев.",
+            "Спикерхантер": "1. Обеспечить группу спикерской или семинаром.\n2. Давать информацию о мероприятиях заранее.\n3. Проговаривать со спикером о чистоте вести АН.\n4. Посещать все рабочие собрания.\n5. Найти спикера, который выздоравливает в АН.\n6. По запросу организовать онлайн спикерские.\n\nСпикерхантер избирается сроком на 6 месяцев.",
+            "ПБУ": "В обязанности Представителя подкомитета Больницы и Учреждения (БУ) входит:\n1. Посещение всех собраний БУ.\n2. Регулярная отчетность перед группой.\n3. Донесение потребностей группы до подкомитета.\n4. Посещать все рабочие собрания группы.\n5. Сообщать о своём уходе.\n\nПредставитель БУ избирается сроком на 12 месяцев.",
+            "ПГО": "В обязанности Представителя Группового Обслуживания (ПГО) входит:\n1. Посещение всех собраний ФПГ, МКО, региональных ассамблей.\n2. Активное участие в ФПГ, МКО.\n3. Регулярная отчетность перед группой.\n4. Донесение группового сознания до ФПГ, МКО.\n5. Поддерживать контакт с владельцем помещения.\n6. Приобретение литературы, жетонов.\n7. Сообщать о своём уходе.\n\nПГО избирается сроком на 12 месяцев.",
+            "ПСО": "В обязанности Представителя подкомитета Связи с Общественностью (СО) входит:\n1. Посещение всех собраний СО.\n2. Регулярная отчетность перед группой.\n3. Донесение потребностей группы до подкомитета.\n4. Посещать все рабочие собрания.\n5. Сообщать о своём уходе.\n\nПредставитель СО избирается сроком на 12 месяцев.",
+            "Литком": "В обязанности Представителя Литературного Комитета входит:\n1. Обеспечить группу литературой и сувенирной продукцией.\n2. Своевременно заказывать литературу.\n3. Организовать продажу литературы на группе.\n4. Посещать все рабочие собрания.\n5. Предоставлять отчет о проданной литературе.\n6. Бережно относиться к книгам.\n7. Посещать собрания подкомитета по литературе.\n\nПредставитель Литкома избирается сроком на 12 месяцев.",
+            "КАЗНАЧЕй": "В обязанности КАЗНАЧЕЯ входит:\n1. Вести учет собранных денежных средств.\n2. Посещать все рабочие собрания.\n3. Перечислять деньги в Литком за литературу.\n4. Представлять отчет о проделанной работе.\n5. Считать денежные средства после собрания.\n6. Следить, чтоб собранные деньги не смешивались с личными.\n7. Перечислять взносы в МСО.\n\nКазначей избирается сроком на 12 месяцев.",
+            "ПРЕДСЕДАТЕЛь": "В обязанности ПРЕДСЕДАТЕЛЯ входит:\n1. Посещать все рабочие собрания.\n2. Представлять отчет о проделанной работе.\n3. Проводить рабочие собрания.\n4. Поддерживать порядок и дисциплину.\n5. Формировать повестку на рабочем собрании.\n6. Поддерживать контакт с должностными лицами.\n7. Записывать, у кого и какие служения.\n8. Сообщать группе о вакансии служения.\n\nПредседатель избирается сроком на 12 месяцев.",
+            "замПГО": "В обязанности Заместителя ПГО входит:\n1. Оказывать помощь ПГО.\n2. Посещение собраний ФПГ, МКО в отсутствие ПГО.\n3. Регулярная отчетность перед группой.\n4. Донесение группового сознания.\n5. Быть в курсе событий на местности.\n6. Проводить рабочее собрание в отсутствие Председателя и ПГО.\n\nЗам. ПГО избирается сроком на 12 месяцев.",
+            "РС": "В обязанности Представителя подкомитета Развитие Сообщества (РС) входит:\n1. Посещение всех собраний РС.\n2. Регулярная отчетность перед группой.\n3. Донесение потребностей группы.\n4. Посещать все рабочие собрания.\n5. Сообщать о своём уходе.\n\nПредставитель РС избирается сроком на 12 месяцев.",
+            "Водовоз": "В обязанности Водовоза входит:\n1. Обеспечивать группу водой.\n2. Посещать все рабочие собрания.\n3. Сообщать о своём уходе не позднее чем за одно рабочее собрание до ухода.\n\nВодовоз избирается сроком на 2 месяца.",
+            "Админ сайта": "В обязанности Админа сайта входит:\n1. Вносить изменения на сайте, согласно рабочим протоколам.\n2. Моментально вносить изменения по запросу.\n3. Посещать рабочие собрания.\n\nАдмин сайта избирается сроком на 12 месяцев."
+        };
+
+        const defaultEvents = {
+            "ПН": "Понедельник\n\n🕡 Утро 10:00-11:00\nУл. Крылова 4, 4 этаж, офис 408\nЕжедневник, 11-й шаг, медитация\nУтренний кофе!\n\n🕡 Вечер 19:00-20:15\nЕжедневник, вопрос-ответ по шагам",
+            "ВТ": "Вторник\n\n🕡 Утро 10:00-11:00\nЕжедневник, 11-й шаг, медитация\n\n🕡 Вечер 19:00-20:15\nНовый формат BLACKOUT\n\n🕡 Поздний вечер 21:00-22:00\nВопрос-ответ БЕЗ ЦЕНЗУРЫ\n\n🔗 Онлайн: https://telemost.yandex.ru/j/15060662537071",
+            "СР": "Среда\n\n🕡 Утро 10:00-11:00\nЕжедневник, 11-й шаг, медитация\nУтреннее рабочее собрание!\nУтренний кофе!\n\n🕡 Вечер 19:00-20:15\nСеминар: «Как встречать новичка»",
+            "ЧТ": "Пуэрный Четверг\n\n🕡 Утро 10:00-11:00\nЕжедневник, 11-й шаг, медитация\nУтренний кофе!\n\n🕡 Вечер 19:00-20:15\nБочонки\n20:30 - Рабочее собрание",
+            "ПТ": "Пятница\n\n🕡 Утро 10:00-11:00\nЕжедневник, 11-й шаг, медитация\nУтренний кофе!\n\n🕡 Вечер 19:00-20:15\nИзучение литературы\n\n🔗 Онлайн: https://telemost.yandex.ru/j/15060662537071",
+            "СБ": "Суббота\n\n🕡 16:00-17:15\nЕжедневник, свободная тема",
+            "ВС": "Воскресенье\n\n🕡 14:00-15:15\nЕжедневник, самоанализ"
+        };
+
+        const tripleServices = ["Ведущий", "Чайханщик", "Уборщик"];
+        const allDays = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
+
+        // ===================== УТИЛИТЫ =====================
+        function escapeHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, isError = false) {
+            try {
+                let toast = document.getElementById('toastMsg');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'toastMsg';
+                    toast.style.cssText = 'position:fixed; bottom:40px; left:50%; transform:translateX(-50%); background:#333; color:#ffd966; padding:14px 28px; border-radius:50px; z-index:99999; border:2px solid #ffd966; font-size:15px; font-weight:600; white-space:nowrap; transition:opacity 0.3s, transform 0.3s; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-width:90vw; overflow:hidden; text-overflow:ellipsis;';
+                    document.body.appendChild(toast);
+                }
+                toast.style.background = isError ? '#8B0000' : '#1e7a4a';
+                toast.style.borderColor = isError ? '#ff4757' : '#ffd966';
+                toast.innerText = message;
+                toast.style.display = 'block';
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(-50%) translateY(20px)';
+                    setTimeout(() => toast.style.display = 'none', 300);
+                }, 3000);
+            } catch(e) { console.error('showToast error:', e); }
+        }
+
+        function showLoading(show) {
+            try { document.getElementById('loadingOverlay').classList.toggle('active', show); }
+            catch(e) { console.error(e); }
+        }
+
+        function markUnsavedChanges() {
+            hasUnsavedChanges = true;
+            const statusDiv = document.getElementById('syncStatus');
+            if (statusDiv) {
+                statusDiv.innerHTML = '⚠️ Есть несохраненные изменения! Нажмите "Сохранить в облако"';
+                statusDiv.style.color = '#ff8c42';
+            }
+            const saveBtn = document.getElementById('saveDataBtn');
+            if (saveBtn) saveBtn.classList.add('pulsing');
+        }
+
+        function updateSyncStatus(msg, isSuccess = true) {
+            hasUnsavedChanges = false;
+            const statusDiv = document.getElementById('syncStatus');
+            if (statusDiv) {
+                statusDiv.innerHTML = msg;
+                statusDiv.style.color = isSuccess ? '#2ed573' : '#ff8c42';
+            }
+            const saveBtn = document.getElementById('saveDataBtn');
+            if (saveBtn) saveBtn.classList.remove('pulsing');
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (isEditMode && hasUnsavedChanges) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        function getTodayKey() {
+            const now = new Date();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return mm + '-' + dd;
+        }
+
+        function getTodayDateStr() {
+            return new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // ===================== ЛОКАЛЬНОЕ ХРАНИЛИЩЕ =====================
+        function loadFromLocal() {
+            try {
+                const s = localStorage.getItem('mir_services_backup');
+                if (s) servicesData = JSON.parse(s);
+                const e = localStorage.getItem('mir_events_backup');
+                if (e) eventsData = JSON.parse(e);
+                const n = localStorage.getItem('mir_names_backup');
+                if (n) serviceNamesData = JSON.parse(n);
+            } catch (err) { console.error('loadFromLocal:', err); }
+        }
+
+        function saveToLocal() {
+            try {
+                localStorage.setItem('mir_services_backup', JSON.stringify(servicesData));
+                localStorage.setItem('mir_events_backup', JSON.stringify(eventsData));
+                localStorage.setItem('mir_names_backup', JSON.stringify(serviceNamesData));
+            } catch (err) { console.error('saveToLocal:', err); }
+        }
+
+        // ===================== ЗАГРУЗКА ИЗ ОБЛАКА =====================
+        function fetchWithTimeout(url, ms) {
+            return new Promise((resolve, reject) => {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => { ctrl.abort(); reject(new Error('timeout')); }, ms);
+                fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', signal: ctrl.signal })
+                    .then(r => { clearTimeout(t); resolve(r); })
+                    .catch(e => { clearTimeout(t); reject(e); });
+            });
+        }
+
+        function parseResponseText(text) {
+            try { return JSON.parse(text); } catch(e) {}
+            const m = text.match(/^\s*[A-Za-z0-9_$]*\s*\(\s*([\s\S]*?)\s*\)\s*;?\s*$/);
+            if (m) {
+                try { return JSON.parse(m[1]); } catch(e) {}
+            }
+            return null;
+        }
+
+        function applyCloudData(data) {
+            if (!data || typeof data !== 'object') return false;
+            let applied = false;
+            if (data.services && typeof data.services === 'object') { servicesData = data.services; applied = true; }
+            if (data.events && typeof data.events === 'object') { eventsData = data.events; applied = true; }
+            if (data.serviceNames && typeof data.serviceNames === 'object') { serviceNamesData = data.serviceNames; applied = true; }
+            if (data.daily) { dailyData = data.daily; applied = true; }
+            return applied;
+        }
+
+        function tryJSONP() {
+            return new Promise((resolve) => {
+                const cb = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                let done = false;
+                const script = document.createElement('script');
+                const finish = (ok) => {
+                    if (done) return;
+                    done = true;
+                    try { delete window[cb]; } catch(e) {}
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    resolve(ok);
+                };
+                const to = setTimeout(() => finish(false), 10000);
+                window[cb] = function (data) {
+                    clearTimeout(to);
+                    const ok = applyCloudData(data);
+                    finish(ok);
+                };
+                script.src = SCRIPT_URL + '?callback=' + encodeURIComponent(cb) + '&_=' + Date.now();
+                script.async = true;
+                script.onerror = function () { clearTimeout(to); finish(false); };
+                document.body.appendChild(script);
+            });
+        }
+
+        async function loadFromCloud() {
+            showLoading(true);
+            let success = false;
+
+            try {
+                const res = await fetchWithTimeout(SCRIPT_URL + '?_=' + Date.now(), 8000);
+                if (res.ok) {
+                    const text = await res.text();
+                    const data = parseResponseText(text);
+                    if (data && applyCloudData(data)) {
+                        success = true;
+                        cloudLoaded = true;
+                        saveToLocal();
+                        showToast('✅ Данные загружены из облака');
+                    }
+                }
+            } catch (err) {
+                console.warn('fetch cloud failed:', err);
+            }
+
+            if (!success) {
+                try {
+                    const ok = await tryJSONP();
+                    if (ok) {
+                        success = true;
+                        cloudLoaded = true;
+                        saveToLocal();
+                        showToast('✅ Данные загружены из облака (JSONP)');
+                    }
+                } catch (err) {
+                    console.warn('JSONP failed:', err);
+                }
+            }
+
+            if (!success) {
+                loadFromLocal();
+                showToast('⚠️ Облако недоступно — локальные данные', true);
+            }
+
+            showLoading(false);
+            refreshAll();
+            checkExpiringServices();
+        }
+
+        // ===================== СОХРАНЕНИЕ В ОБЛАКО =====================
+        function saveToCloud() {
+            if (!hasUnsavedChanges) {
+                showToast('ℹ️ Нет новых изменений для сохранения');
+                return;
+            }
+            showLoading(true);
+            const saves = [
+                { type: 'services', data: servicesData },
+                { type: 'events', data: eventsData },
+                { type: 'serviceNames', data: serviceNamesData }
+            ];
+            let completed = 0;
+            saves.forEach(save => {
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: save.type, [save.type]: save.data })
+                }).finally(() => {
+                    completed++;
+                    if (completed === saves.length) {
+                        saveToLocal();
+                        showLoading(false);
+                        updateSyncStatus('✅ Все изменения успешно сохранены в облако!');
+                        showToast('✅ Данные синхронизированы!');
+                        checkExpiringServices();
+                    }
+                });
+            });
+        }
+
+        // ❌ resetAllData() — УДАЛЕНА вместе с кнопкой
+
+        // ===================== ЕЖЕДНЕВНИК =====================
+        function renderDaily() {
+            const container = document.getElementById('dailyGreetingContainer');
+            if (!container) return;
+
+            if (typeof DAILY_GREETINGS !== 'undefined' && DAILY_GREETINGS) {
+                const key = getTodayKey();
+                let text = DAILY_GREETINGS[key];
+                if (!text && key === '02-29') text = DAILY_GREETINGS['02-28'];
+
+                if (text) {
+                    let safe = escapeHtml(text)
+                        .replace(/✏️/g, '<br><br>✏️')
+                        .replace(/🔔/g, '<br><br>🔔');
+                    container.innerHTML =
+                        '<div class="daily-date">📅 ' + escapeHtml(getTodayDateStr()) + '</div>' +
+                        '<div class="daily-text">' + safe + '</div>' +
+                        '<div style="text-align:center;"><button class="daily-refresh-btn" id="refreshDailyBtn">🔄 Обновить</button></div>';
+                    const rb = document.getElementById('refreshDailyBtn');
+                    if (rb) rb.onclick = renderDaily;
+                    return;
+                }
+
+                container.innerHTML =
+                    '<div style="text-align:center; padding:20px; color: var(--text-muted);">' +
+                    '📖 На ' + escapeHtml(getTodayDateStr()) + ' записи в ежедневнике нет.<br>' +
+                    '<small>Проверьте, что в <b>egednevnik.js</b> есть ключ "' + escapeHtml(key) + '".</small></div>';
+                return;
+            }
+
+            if (dailyData && (dailyData.text || dailyData.content)) {
+                container.innerHTML =
+                    '<div class="daily-date">📅 ' + escapeHtml(dailyData.date || getTodayDateStr()) + '</div>' +
+                    '<div class="daily-text">' + escapeHtml(dailyData.text || dailyData.content) + '</div>';
+                return;
+            }
+
+            container.innerHTML =
+                '<div style="text-align:center; padding:20px; color: var(--accent-red);">' +
+                '⚠️ Ежедневник не загружен.<br><small>Убедитесь, что файл <b>egednevnik.js</b> лежит рядом с HTML.</small></div>';
+        }
+
+        // ===================== ОДИНОЧНАЯ ЯЧЕЙКА =====================
+        function getSingleValue(serviceKey) {
+            const d = servicesData[serviceKey];
+            if (d && d['ОБЩ']) return d['ОБЩ'];
+            if (d) {
+                for (const day of allDays) {
+                    if (d[day] && d[day] !== 'занято') return d[day];
+                }
+            }
+            return 'занято';
+        }
+
+        // ===================== ИСТЕКАЮЩИЕ И ВАКАНТНЫЕ СЛУЖЕНИЯ =====================
+        function checkExpiringServices() {
+            try {
+                const expiring = [];
+                const today = new Date(); today.setHours(0,0,0,0);
+
+                const processEntry = (serviceKey, dayKey, value) => {
+                    if (!value || value === 'занято') return;
+                    const isVacant = /вакант/i.test(value);
+                    if (isVacant) {
+                        expiring.push({
+                            service: serviceNamesData[serviceKey] || serviceKey,
+                            day: dayKey === 'ОБЩ' ? '' : dayKey.replace('_', ' '),
+                            value: 'ВАКАНТНО',
+                            daysLeft: -1,
+                            endDateStr: 'ВАКАНТНО'
+                        });
+                        return;
+                    }
+                    const m = value.match(/\b(\d{2})\.(\d{2})\.(\d{2,4})\b/);
+                    if (m) {
+                        let day = parseInt(m[1], 10);
+                        let month = parseInt(m[2], 10) - 1;
+                        let year = parseInt(m[3], 10);
+                        if (year < 100) year += 2000;
+                        const endDate = new Date(year, month, day);
+                        const diff = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+                        if (diff >= 0 && diff <= 14) {
+                            expiring.push({
+                                service: serviceNamesData[serviceKey] || serviceKey,
+                                day: dayKey === 'ОБЩ' ? '' : dayKey.replace('_', ' '),
+                                value: value,
+                                daysLeft: diff,
+                                endDateStr: m[1] + '.' + m[2] + '.' + m[3]
+                            });
+                        }
+                    }
+                };
+
+                for (const [serviceKey, daysData] of Object.entries(servicesData)) {
+                    if (!daysData || typeof daysData !== 'object') continue;
+                    if (tripleServices.includes(serviceKey)) {
+                        for (const [dayKey, value] of Object.entries(daysData)) {
+                            if (dayKey === 'ОБЩ') continue;
+                            processEntry(serviceKey, dayKey, value);
+                        }
+                    } else {
+                        processEntry(serviceKey, 'ОБЩ', getSingleValue(serviceKey));
+                    }
+                }
+
+                expiring.sort((a, b) => {
+                    if (a.daysLeft === -1 && b.daysLeft !== -1) return -1;
+                    if (a.daysLeft !== -1 && b.daysLeft === -1) return 1;
+                    return a.daysLeft - b.daysLeft;
+                });
+                renderExpiringServices(expiring);
+            } catch(e) { console.error('checkExpiringServices:', e); }
+        }
+
+        function renderExpiringServices(list) {
+            const container = document.getElementById('expiringListContainer');
+            if (!container) return;
+            if (list.length === 0) {
+                container.innerHTML = '<div class="expiring-empty">✅ На ближайшие 2 недели критических окончаний служений нет, и вакантных мест тоже нет! 🎄</div>';
+                fitExpiringModal();
+                return;
+            }
+            let html = '<ul class="expiring-list">';
+            list.forEach(item => {
+                const isVacant = item.daysLeft === -1;
+                const urgent = !isVacant && item.daysLeft <= 3;
+                const daysText = isVacant ? 'ВАКАНТНО' : (item.daysLeft === 0 ? 'СЕГОДНЯ' : (item.daysLeft === 1 ? 'ЗАВТРА' : 'через ' + item.daysLeft + ' дн.'));
+                const bgClass = isVacant ? 'vacant' : (urgent ? 'urgent' : '');
+                const dayLine = item.day ? (escapeHtml(item.day) + ' • ') : '';
+                const rightBlock = isVacant ? '' : '<div class="expiring-date">' + escapeHtml(item.endDateStr) + '</div>';
+
+                html += '<li class="expiring-item ' + bgClass + '">' +
+                    '<div class="expiring-info">' +
+                        '<span class="expiring-service">' + escapeHtml(item.service) + '</span>' +
+                        '<span class="expiring-day">' + dayLine + daysText + '</span>' +
+                    '</div>' +
+                    rightBlock +
+                '</li>';
+            });
+            html += '</ul>';
+            container.innerHTML = html;
+            fitExpiringModal();
+        }
+
+        function fitExpiringModal() {
+            requestAnimationFrame(() => {
+                const modal = document.getElementById('expiringModal');
+                const content = modal ? modal.querySelector('.modal-day-content') : null;
+                if (!content) return;
+                content.style.transform = '';
+                const avail = window.innerHeight - 30;
+                const h = content.offsetHeight;
+                if (h > avail) {
+                    const scale = avail / h;
+                    content.style.transform = 'scale(' + scale + ')';
+                    content.style.transformOrigin = 'center center';
+                }
+            });
+        }
+        window.addEventListener('resize', () => {
+            const em = document.getElementById('expiringModal');
+            if (em && em.classList.contains('active')) fitExpiringModal();
+        });
+
+        setInterval(() => {
+            if (Object.keys(servicesData).length > 0) checkExpiringServices();
+        }, 60000);
+
+        // ===================== UI СЛУЖЕНИЙ =====================
+        function generateServicesHTML() {
+            const servicesList = ["Ведущий", "Чайханщик", "Уборщик", "Закупщик", "Спикерхантер", "ПБУ", "ПГО", "ПСО", "Литком", "КАЗНАЧЕй", "ПРЕДСЕДАТЕЛь", "замПГО", "РС", "Водовоз", "Админ сайта"];
+            const days = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
+            const tripleService = tripleServices;
+
+            let html = '';
+            servicesList.forEach(serviceKey => {
+                const displayName = serviceNamesData[serviceKey] || defaultServiceNames[serviceKey];
+                const hasMultiTime = tripleService.includes(serviceKey);
+                html += '<div class="служащий-карточка" data-service-key="' + serviceKey + '">' +
+                    '<div class="имя-служащего">' +
+                        '<span class="service-name-text">' + escapeHtml(displayName) + '</span>' +
+                        '<button class="edit-name-btn" data-service="' + serviceKey + '">✏️</button>' +
+                    '</div>' +
+                    '<div class="дни-сетка' + (hasMultiTime ? '' : ' single') + '">';
+
+                if (hasMultiTime) {
+                    days.forEach(day => {
+                        let times = ["Утро", "Вечер"];
+                        if (day === "СБ" || day === "ВС") times = times.filter(t => t !== "Утро");
+                        times.forEach(time => {
+                            const key = day + '_' + (time === 'Утро' ? 'утро' : 'вечер');
+                            let savedValue = 'занято';
+                            if (servicesData[serviceKey] && servicesData[serviceKey][key]) savedValue = servicesData[serviceKey][key];
+                            const isVacant = /вакант/i.test(savedValue);
+                            const isFree = savedValue === 'занято';
+                            const cls = isVacant ? 'вакансия' : (isFree ? 'свободно' : '');
+                            html += '<div class="день-ячейка">' +
+                                '<span class="название-дня">' + day + '</span>' +
+                                '<span class="подзаголовок">' + time + '</span>' +
+                                '<div class="значение-служения ' + cls + '" data-service="' + serviceKey + '" data-day-key="' + key + '">' + escapeHtml(savedValue) + '</div>' +
+                            '</div>';
+                        });
+                    });
+                } else {
+                    const savedValue = getSingleValue(serviceKey);
+                    const isVacant = /вакант/i.test(savedValue);
+                    const isFree = savedValue === 'занято';
+                    const cls = isVacant ? 'вакансия' : (isFree ? 'свободно' : '');
+                    html += '<div class="день-ячейка">' +
+                        '<span class="название-дня">СЛУЖЕНИЕ</span>' +
+                        '<span class="подзаголовок">Общее</span>' +
+                        '<div class="значение-служения ' + cls + '" data-service="' + serviceKey + '" data-day-key="ОБЩ">' + escapeHtml(savedValue) + '</div>' +
+                    '</div>';
+                }
+
+                html += '</div><button class="кнопка-подробнее" data-service="' + serviceKey + '">📖 Подробнее о служении</button></div>';
+            });
+            return html;
+        }
+
+        function refreshServices() {
+            const container = document.getElementById('scheduleContainer');
+            if (!container) return;
+            container.innerHTML = generateServicesHTML();
+
+            document.querySelectorAll('.edit-name-btn').forEach(btn => {
+                const key = btn.getAttribute('data-service');
+                const span = btn.parentElement.querySelector('.service-name-text');
+                btn.addEventListener('click', () => editServiceName(key, span));
+            });
+            document.querySelectorAll('.значение-служения').forEach(el => {
+                const key = el.getAttribute('data-service');
+                const day = el.getAttribute('data-day-key');
+                if (key && day) {
+                    el.addEventListener('click', (e) => { e.stopPropagation(); editServiceElement(el, key, day); });
+                }
+            });
+            document.querySelectorAll('.кнопка-подробнее').forEach(btn => {
+                const key = btn.getAttribute('data-service');
+                btn.addEventListener('click', () => showServiceDescription(key));
+            });
+        }
+
+        function setupDaysHandlers() {
+            document.querySelectorAll('.day-card').forEach(card => {
+                const day = card.getAttribute('data-day');
+                const clone = card.cloneNode(true);
+                clone.setAttribute('data-day', day);
+                card.parentNode.replaceChild(clone, card);
+                clone.addEventListener('click', () => {
+                    const text = eventsData[day] || defaultEvents[day];
+                    showEventEditModal(day, text);
+                });
+                clone.style.border = isEditMode ? '2px solid #ffd966' : '1px solid rgba(255,217,102,0.2)';
+                clone.style.boxShadow = isEditMode ? '0 0 15px rgba(255, 217, 102, 0.3)' : 'none';
+            });
+        }
+
+        function refreshAll() {
+            refreshServices();
+            setupDaysHandlers();
+            renderDaily();
+        }
+
+        function editServiceName(serviceKey, element) {
+            if (!isEditMode) return;
+            const current = serviceNamesData[serviceKey] || defaultServiceNames[serviceKey];
+            const input = document.createElement('input');
+            input.value = current;
+            input.style.cssText = 'padding:8px; border-radius:12px; border:2px solid #ffd966; background:#fff; font-size:14px; width:70%; color:#000; outline:none;';
+            element.style.display = 'none';
+            element.parentNode.appendChild(input);
+            input.focus();
+            function save() {
+                const v = input.value.trim();
+                if (v) {
+                    serviceNamesData[serviceKey] = v;
+                    element.innerText = v;
+                    markUnsavedChanges();
+                    showToast('✏️ Имя изменено');
+                }
+                element.style.display = 'block';
+                if (input.parentNode) input.parentNode.removeChild(input);
+            }
+            input.addEventListener('blur', save);
+            input.addEventListener('keypress', (e) => { if (e.key === 'Enter') input.blur(); });
+        }
+
+        function editServiceElement(element, serviceKey, dayKey) {
+            if (!isEditMode) return;
+            const cur = element.innerText;
+            const input = document.createElement('input');
+            input.value = (cur === 'занято') ? '' : cur;
+            input.placeholder = 'Имя и дата (напр. Иван до 15.12.26)';
+            input.style.cssText = 'width:100%; padding:8px; border-radius:10px; border:2px solid #ffd966; background:#fff; color:#000; font-size:13px; text-align:center; outline:none;';
+            element.style.display = 'none';
+            element.parentNode.appendChild(input);
+            input.focus();
+            function save() {
+                let v = input.value.trim();
+                if (v === '') v = 'занято';
+                element.innerText = v;
+                element.style.display = 'block';
+                if (input.parentNode) input.parentNode.removeChild(input);
+                element.classList.remove('свободно', 'вакансия');
+                if (v === 'занято') element.classList.add('свободно');
+                else if (/вакант/i.test(v)) element.classList.add('вакансия');
+                if (!servicesData[serviceKey]) servicesData[serviceKey] = {};
+                servicesData[serviceKey][dayKey] = v;
+                markUnsavedChanges();
+                showToast('✏️ Ячейка изменена');
+                checkExpiringServices();
+            }
+            input.addEventListener('blur', save);
+            input.addEventListener('keypress', (e) => { if (e.key === 'Enter') input.blur(); });
+        }
+
+        function showEventEditModal(day, currentText) {
+            const modal = document.getElementById('dayModal');
+            document.getElementById('modalTitle').innerHTML = isEditMode ? ('✏️ Редактирование: ' + escapeHtml(day)) : escapeHtml(day);
+            const desc = document.getElementById('modalDescription');
+            if (!isEditMode) {
+                let html = escapeHtml(currentText).replace(/\n/g, '<br>');
+                html = html.replace(/(https?:\/\/[^\s<]+)/g, url => '<a href="' + url + '" target="_blank" style="color:#ffd966; text-decoration:underline;">🔗 Онлайн подключение</a>');
+                desc.innerHTML = '<p>' + html + '</p>';
+                modal.classList.add('active');
+                return;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = currentText;
+            ta.style.cssText = 'width:100%; height:250px; background:#0f1a24; color:#fff; border:2px solid #ffd966; border-radius:16px; padding:16px; font-size:14px; outline:none;';
+            const btn = document.createElement('button');
+            btn.innerText = '💾 Применить изменение';
+            btn.style.cssText = 'margin-top:16px; background:#2ed573; border:none; padding:14px; border-radius:30px; color:white; font-weight:bold; cursor:pointer; width:100%; font-size:16px;';
+            desc.innerHTML = '';
+            desc.appendChild(ta);
+            desc.appendChild(btn);
+            modal.classList.add('active');
+            btn.onclick = () => {
+                eventsData[day] = ta.value;
+                markUnsavedChanges();
+                showToast('✏️ День изменен');
+                setTimeout(() => modal.classList.remove('active'), 400);
+            };
+        }
+
+        function showServiceDescription(serviceKey) {
+            const name = serviceNamesData[serviceKey] || defaultServiceNames[serviceKey];
+            const desc = serviceDetails[serviceKey] || "Описание временно недоступно.";
+            document.getElementById('modalTitle').innerHTML = '📖 ' + escapeHtml(name);
+            document.getElementById('modalDescription').innerHTML = '<p>' + escapeHtml(desc) + '</p>';
+            document.getElementById('dayModal').classList.add('active');
+        }
+
+        // ===================== РЕЖИМ РЕДАКТИРОВАНИЯ =====================
+        function setEditMode(enabled) {
+            isEditMode = enabled;
+            const eb = document.getElementById('enableEditBtn');
+            const db = document.getElementById('disableEditBtn');
+            const sd = document.getElementById('editModeStatus');
+            if (enabled) {
+                document.body.classList.add('edit-mode-active');
+                if (eb) eb.style.display = 'none';
+                if (db) db.style.display = 'block';
+                if (sd) sd.innerHTML = '✏️ Режим редактирования: ВКЛЮЧЕН';
+                showToast('✏️ Режим редактирования включен');
+            } else {
+                document.body.classList.remove('edit-mode-active');
+                if (eb) eb.style.display = 'block';
+                if (db) db.style.display = 'none';
+                if (sd) sd.innerHTML = '⚙️ Режим редактирования: ВЫКЛ';
+                showToast(hasUnsavedChanges ? '⚠️ Есть несохраненные изменения!' : '🔒 Режим редактирования выключен');
+            }
+            refreshAll();
+        }
+
+        function setupPasswordSystem() {
+            const lockBtn = document.getElementById('lockBtn');
+            const modal = document.getElementById('passwordModal');
+            const submitBtn = document.getElementById('submitPassword');
+            const closeBtn = document.getElementById('closePasswordModal');
+            const pwd = document.getElementById('passwordInput');
+            const err = document.getElementById('passwordError');
+            const panel = document.getElementById('adminPanel');
+
+            const open = () => { modal.classList.add('active'); pwd.value = ''; err.innerHTML = ''; setTimeout(() => pwd.focus(), 100); };
+            const close = () => modal.classList.remove('active');
+            const check = () => {
+                if (pwd.value === LOCK_PASSWORD) {
+                    close();
+                    panel.classList.add('visible');
+                    showToast('🔓 Добро пожаловать, Админ!');
+                } else {
+                    err.innerHTML = '❌ Неверный пароль!';
+                    pwd.value = '';
+                    pwd.focus();
+                }
+            };
+            if (lockBtn) lockBtn.onclick = open;
+            if (submitBtn) submitBtn.onclick = check;
+            if (closeBtn) closeBtn.onclick = close;
+            if (pwd) pwd.addEventListener('keypress', (e) => { if (e.key === 'Enter') check(); });
+            if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+            document.getElementById('enableEditBtn').onclick = () => setEditMode(true);
+            document.getElementById('disableEditBtn').onclick = () => setEditMode(false);
+            document.getElementById('saveDataBtn').onclick = saveToCloud;
+            // ❌ Обработчик resetDataBtn УДАЛЁН
+        }
+
+        function setupGallery() {
+            const images = document.querySelectorAll('.gallery-img');
+            const modal = document.getElementById('galleryModal');
+            const img = document.getElementById('galleryImage');
+            const closeBtn = document.getElementById('closeGalleryBtn');
+            images.forEach(i => i.addEventListener('click', () => { img.src = i.src; modal.classList.add('active'); }));
+            if (closeBtn) closeBtn.onclick = () => modal.classList.remove('active');
+            if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+        }
+
+        function setupToggle() {
+            const tb = document.getElementById('toggleServicesBtn');
+            const tc = document.getElementById('servicesContent');
+            if (tb && tc) {
+                tb.onclick = () => {
+                    tc.classList.toggle('show');
+                    tb.textContent = tc.classList.contains('show') ? '📋 Скрыть список служений' : '📋 Открыть список служений';
+                };
+            }
+            const db = document.getElementById('toggleDailyBtn');
+            const dc = document.getElementById('dailyContent');
+            if (db && dc) {
+                db.onclick = () => {
+                    const open = !dc.classList.contains('show');
+                    dc.classList.toggle('show');
+                    db.textContent = open ? '📖 Скрыть ежедневник' : '📖 Ежедневник';
+                    if (open) renderDaily();
+                };
+            }
+            const eb = document.getElementById('expiringBtn');
+            const em = document.getElementById('expiringModal');
+            const ecb = document.getElementById('closeExpiringModal');
+            if (eb && em) {
+                eb.onclick = () => {
+                    checkExpiringServices();
+                    em.classList.add('active');
+                    fitExpiringModal();
+                };
+            }
+            if (ecb && em) {
+                ecb.onclick = () => em.classList.remove('active');
+                em.onclick = (e) => { if (e.target === em) em.classList.remove('active'); };
+            }
+        }
+
+        function setupModalsClose() {
+            const cdm = document.getElementById('closeDayModal');
+            const dm = document.getElementById('dayModal');
+            if (cdm && dm) {
+                cdm.onclick = () => dm.classList.remove('active');
+                dm.onclick = (e) => { if (e.target === dm) dm.classList.remove('active'); };
+            }
+            const crb = document.getElementById('closeRulesBtn');
+            const rm = document.getElementById('rulesModal');
+            if (crb && rm) {
+                crb.onclick = () => rm.classList.remove('active');
+                rm.onclick = (e) => { if (e.target === rm) rm.classList.remove('active'); };
+            }
+        }
+
+        // ===================== НОВОГОДНИЕ ЭФФЕКТЫ =====================
+        function createNYLights() {
+            const container = document.getElementById('nyLights');
+            if (!container) return;
+            container.innerHTML = '';
+            const count = Math.max(8, Math.floor(window.innerWidth / 28));
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = 'ny-bulb';
+                container.appendChild(bulb);
+            }
+        }
+
+        let lightsResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(lightsResizeTimer);
+            lightsResizeTimer = setTimeout(createNYLights, 200);
+        });
+        window.addEventListener('orientationchange', () => setTimeout(createNYLights, 400));
+
+        function createSnow() {
+            const snowContainer = document.createElement('div');
+            snowContainer.id = 'snow-container';
+            snowContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;overflow:hidden;';
+            document.body.appendChild(snowContainer);
+            const snowflakesCount = 18;
+            for (let i = 0; i < snowflakesCount; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = '❄';
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
+                flake.style.animationDelay = Math.random() * 8 + 's';
+                flake.style.opacity = Math.random() * 0.5 + 0.25;
+                flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+                snowContainer.appendChild(flake);
+            }
+        }
+
+        // ===================== ИНИЦИАЛИЗАЦИЯ =====================
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                createNYLights();
+                createSnow();
+                setupGallery();
+                setupToggle();
+                setupModalsClose();
+                setupPasswordSystem();
+                renderDaily();
+                loadFromCloud();
+            } catch(e) {
+                console.error('Инициализация ошибка:', e);
+                alert('Ошибка инициализации: ' + e.message);
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/MiraAN/sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>
