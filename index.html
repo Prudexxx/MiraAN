@@ -299,6 +299,8 @@
             100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255, 215, 0, 0.3); }
         }
         @keyframes swing { 0%, 100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+
+        .btn-copy { background: linear-gradient(180deg, #ffd966, #ff8c42); color: #0a0f1e; box-shadow: 0 10px 0 #b37400, 0 15px 20px rgba(0,0,0,0.4); }
     </style>
 </head>
 <body>
@@ -336,6 +338,9 @@
                 <div class="day-card" data-day="ВС"><div class="day-name">ВС</div><div class="day-sub">Воскресенье</div></div>
             </div>
             <button class="action-btn btn-expiring" id="expiringBtn">⚠️ Вакантные и заканчивающиеся служения</button>
+        
+<!-- ВСТАВИТЬ ЭТУ СТРОКУ: -->
+      <button class="action-btn btn-copy" id="copyVacantBtn">📋 Скопировать все вакансии</button>
             <button class="action-btn btn-services" id="toggleServicesBtn">📋 Открыть список служений</button>
             <div class="hidden-content" id="servicesContent">
                 <div id="scheduleContainer"></div>
@@ -876,7 +881,67 @@
         setInterval(() => {
             if (Object.keys(servicesData).length > 0) checkExpiringServices();
         }, 60000);
+// ===================== КОПИРОВАНИЕ ВАКАНСИЙ =====================
+function copyVacantServices() {
+    try {
+        const lines = [];
+        for (const [serviceKey, daysData] of Object.entries(servicesData)) {
+            if (!daysData || typeof daysData !== 'object') continue;
+            const displayName = serviceNamesData[serviceKey] || defaultServiceNames[serviceKey] || serviceKey;
 
+            if (tripleServices.includes(serviceKey)) {
+                // Ведущий / Чайханщик / Уборщик — у них слоты "ПН_утро", "ПН_вечер" и т.д.
+                for (const [dayKey, value] of Object.entries(daysData)) {
+                    if (dayKey === 'ОБЩ') continue;
+                    if (value && /вакант/i.test(value)) {
+                        const parts = dayKey.split('_');
+                        const slot = (parts[1] ? ' ' + parts[1] : '');
+                        lines.push(displayName + ' ' + parts[0] + slot + ' — ВАКАНТНО');
+                    }
+                }
+            } else {
+                // Остальные служения — одно общее значение
+                const value = getSingleValue(serviceKey);
+                if (value && /вакант/i.test(value)) {
+                    lines.push(displayName + ' — ВАКАНТНО');
+                }
+            }
+        }
+
+        if (lines.length === 0) {
+            showToast('✅ Вакантных служений сейчас нет!', false);
+            return;
+        }
+
+        const text = '🔴 Вакантные служения — группа МИРА (' + getTodayDateStr() + '):\n' + lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('📋 Скопировано вакансий: ' + lines.length + ' — можно вставлять!'))
+                .catch(() => fallbackCopy(text, lines.length));
+        } else {
+            fallbackCopy(text, lines.length);
+        }
+    } catch (e) {
+        console.error('copyVacantServices:', e);
+        showToast('❌ Ошибка копирования', true);
+    }
+}
+
+function fallbackCopy(text, count) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed; top:-1000px; left:-1000px; opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('📋 Скопировано вакансий: ' + count + ' — можно вставлять!');
+    } catch (e) {
+        showToast('❌ Не удалось скопировать', true);
+    }
+    document.body.removeChild(ta);
+}   
         // ===================== UI СЛУЖЕНИЙ =====================
         function generateServicesHTML() {
             const servicesList = ["Ведущий", "Чайханщик", "Уборщик", "Закупщик", "Спикерхантер", "ПБУ", "ПГО", "ПСО", "Литком", "КАЗНАЧЕй", "ПРЕДСЕДАТЕЛь", "замПГО", "РС", "Водовоз", "Админ сайта"];
@@ -1162,6 +1227,8 @@
                 ecb.onclick = () => em.classList.remove('active');
                 em.onclick = (e) => { if (e.target === em) em.classList.remove('active'); };
             }
+             const cvb = document.getElementById('copyVacantBtn');   // НОВОЕ:
+             if (cvb) cvb.onclick = copyVacantServices;              // НОВОЕ:
         }
 
         function setupModalsClose() {
